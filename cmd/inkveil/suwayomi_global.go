@@ -14,7 +14,7 @@ import (
 
 // Source-wide search is opt-in per authorized source, independent of library membership.
 func suwayomiGlobalSource(id string) bool {
- if !suwayomiEnabled() || id=="" || id=="0" {return false}
+ if !suwayomiEnabled() || id=="" || id=="0" || swLibraryOnly(id) {return false}
  for _,v:=range strings.Fields(strings.ReplaceAll(os.Getenv("INKVEIL_SUWAYOMI_SEARCH_SOURCES"),","," ")){if v==id{return true}}
  return false
 }
@@ -32,7 +32,7 @@ func suwayomiGlobalSearch(ctx context.Context,q,kind string)([]discoveryCard,err
 }
 func suwayomiSearchSelected(ctx context.Context,q,kind,selected string)([]discoveryCard,error){
  q=strings.TrimSpace(q);if q==""||len(q)>200||!suwayomiEnabled(){return nil,nil}
- key:=os.Getenv("INKVEIL_SUWAYOMI_SEARCH_SOURCES")+"|"+selected+"|"+q
+ key:=suwayomiDiscoveryKey()+"|"+selected+"|"+q
  suwayomiGlobalCache.Lock()
  if key==suwayomiGlobalCache.key&&time.Now().Before(suwayomiGlobalCache.expires){
  cards:=suwayomiGlobalCache.cards;suwayomiGlobalCache.Unlock()
