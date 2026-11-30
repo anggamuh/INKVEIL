@@ -87,7 +87,7 @@ func dexList(w http.ResponseWriter,r *http.Request){
  if suwayomiEnabled()&&lang=="id"{v.SWOptions=swSourceOptions(r.Context())}
  if strings.HasPrefix(source,"sw:"){
   selected:=strings.TrimPrefix(source,"sw:");valid:=false;for _,opt:=range v.SWOptions{if opt.ID==selected{valid=true}};if !valid{http.Error(w,"Sumber tidak tersedia atau tidak diizinkan",400);return}
-  v.Sort="latest";v.Tag="";cards,e:=suwayomiSearchSelected(r.Context(),q,kind,selected);v.SuwayomiError=e!=nil;v.Cards=unifiedPage(cards,offset);dexPage(&v,offset,discoveryPageSize,len(cards));dexCoverPolicy(w);render(w,"dex_list",v);return
+  v.Sort="latest";v.Tag="";stored,se:=suwayomiDiscovery(r.Context(),q,kind);cards:=[]discoveryCard{};for _,c:=range stored{if c.SourceID==selected{cards=append(cards,c)}};var e error;if suwayomiGlobalSource(selected){var live []discoveryCard;live,e=suwayomiSearchSelected(r.Context(),q,kind,selected);cards=unifiedMerge(cards,live)};v.SuwayomiError=e!=nil||se!=nil;v.Cards=unifiedPage(cards,offset);dexPage(&v,offset,discoveryPageSize,len(cards));dexCoverPolicy(w);render(w,"dex_list",v);return
  }
  var tags dexTagResponse
  if source!="local"&&dexFetch(r.Context(),"/manga/tag",nil,&tags)==nil&&tags.Result=="ok"{for _,t:=range tags.Data{if t.Attributes.Group=="genre"&&sourceUUID.MatchString(t.ID){v.TagOptions=append(v.TagOptions,dexTagOption{t.ID,dexText(t.Attributes.Name)})}}}

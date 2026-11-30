@@ -90,7 +90,7 @@ func suwayomiCover(m suwayomiManga) string {
  if m.ThumbnailURL==path || m.ThumbnailURL==suwayomiOrigin+path{if suwayomiPrivateMobile(){return fmt.Sprintf("/sw-cover/%d",m.ID)};return suwayomiOrigin+path}
  return ""
 }
-func suwayomiDiscoveryKey() string{return os.Getenv("INKVEIL_SUWAYOMI_MANGA_IDS")+"|"+os.Getenv("INKVEIL_SUWAYOMI_LIBRARY")+"|"+os.Getenv("INKVEIL_SUWAYOMI_SEARCH_SOURCES")}
+func suwayomiDiscoveryKey() string{return os.Getenv("INKVEIL_SUWAYOMI_MANGA_IDS")+"|"+os.Getenv("INKVEIL_SUWAYOMI_LIBRARY")+"|"+os.Getenv("INKVEIL_SUWAYOMI_SEARCH_SOURCES")+"|"+os.Getenv("INKVEIL_SUWAYOMI_LIBRARY_SOURCES")}
 func suwayomiCard(m suwayomiManga) discoveryCard {
  kind:="";for _,g:=range m.Genre{switch strings.ToLower(strings.TrimSpace(g)){case "manga":kind="Manga";case "manhwa":kind="Manhwa";case "manhua":kind="Manhua"}}
  return discoveryCard{Title:m.Title,Author:m.Author,Type:kind,Genre:strings.Join(m.Genre,", "),Status:m.Status,CoverURL:suwayomiCover(m),Href:fmt.Sprintf("/suwayomi/%d",m.ID),Source:"Suwayomi",SourceID:m.SourceID}
